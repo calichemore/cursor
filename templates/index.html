@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Monitor de ensayos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Panel docente</p>
+          <h1>Seguimiento de entregas de ensayos</h1>
+          <p class="subtitle">
+            Compara dos versiones, detecta cambios significativos y observa señales de
+            mejora en vocabulario y estructura.
+          </p>
+        </div>
+      </header>
+
+      <section class="card">
+        <form method="post" class="grid">
+          <div>
+            <label for="first_text">Entrega 1</label>
+            <textarea
+              id="first_text"
+              name="first_text"
+              rows="10"
+              placeholder="Pega aquí la primera versión del ensayo..."
+            >{{ first_text }}</textarea>
+          </div>
+          <div>
+            <label for="second_text">Entrega 2</label>
+            <textarea
+              id="second_text"
+              name="second_text"
+              rows="10"
+              placeholder="Pega aquí la segunda versión del ensayo..."
+            >{{ second_text }}</textarea>
+          </div>
+          <div class="actions">
+            <button type="submit">Analizar cambios</button>
+          </div>
+        </form>
+      </section>
+
+      {% if analysis %}
+      <section class="results">
+        <article class="card summary">
+          <h2>Resultado general</h2>
+          <div class="metrics">
+            <div>
+              <p class="metric-label">Similitud</p>
+              <p class="metric-value">{{ '%.0f' % (analysis.similarity * 100) }}%</p>
+            </div>
+            <div>
+              <p class="metric-label">Cambio estimado</p>
+              <p class="metric-value">{{ '%.0f' % (analysis.change_ratio * 100) }}%</p>
+            </div>
+            <div>
+              <p class="metric-label">Cambio significativo</p>
+              <p class="metric-value">
+                {% if analysis.significant_change %}
+                Sí
+                {% else %}
+                No
+                {% endif %}
+              </p>
+            </div>
+          </div>
+          <ul class="insights">
+            {% for insight in analysis.improvements %}
+            <li>{{ insight }}</li>
+            {% endfor %}
+          </ul>
+        </article>
+
+        <article class="card details">
+          <h2>Indicadores por entrega</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Indicador</th>
+                  <th>Entrega 1</th>
+                  <th>Entrega 2</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% set first_rows = build_metric_rows(analysis.metrics_first) %}
+                {% set second_rows = build_metric_rows(analysis.metrics_second) %}
+                {% for key, value in first_rows.items() %}
+                <tr>
+                  <td>{{ key }}</td>
+                  <td>{{ value }}</td>
+                  <td>{{ second_rows[key] }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Los indicadores se calculan en base a conteos de palabras y oraciones. Puedes ajustar
+            el umbral de cambio significativo en el archivo <code>app.py</code>.
+          </p>
+        </article>
+      </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
